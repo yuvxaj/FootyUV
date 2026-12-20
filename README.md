@@ -1,35 +1,96 @@
 # FootyUV
 
-A football-first dashboard built with Next.js 14, React and TypeScript.
+**Football, all in one place.**
 
-## Run locally
+[FootyUV](https://footyuv.netlify.app/) is a football dashboard built to bring match updates, fixtures, results, leagues, teams, players and football news together in one place.
+
+**Live:** https://footyuv.netlify.app/
+
+## What it offers
+
+- **Matches:** Browse upcoming fixtures, recent results and ongoing matches.
+- **Leagues:** Explore competitions, league tables and top scorers.
+- **Teams & Players:** Check team information, squads and player profiles.
+- **Football News:** Read the latest headlines from multiple football news sources.
+- **Search:** Find available leagues, teams, fixtures and news stories.
+- **Match Calendar:** Move between yesterday, today and tomorrow, or pick a specific date.
+- **User Accounts:** Sign in and manage followed teams, leagues and players.
+
+## Tech Stack
+
+- **Frontend:** Next.js 14, React, TypeScript
+- **Styling:** CSS
+- **Football Data:** football-data.org API
+- **Authentication & Database:** Supabase
+- **News:** RSS feeds from BBC Sport, Premier League and other football sources
+- **Deployment:** Netlify
+
+## Getting Started
+
+To run FootyUV locally:
 
 ```bash
+git clone https://github.com/YOUR_USERNAME/footyuv.git
+cd footyuv
 npm install
+```
+
+Create a `.env.local` file in the project root and add the required environment variables.
+
+```env
+FOOTBALL_DATA_TOKEN=your_football_data_token
+
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. Copy `.env.example` to `.env.local` and add your provider credentials to enable live football data and Supabase features.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Data freshness and live behaviour
+## Supabase Setup
 
-- The dashboard requests the selected match dates on load and polls the match endpoint every **60 seconds** while it is open. The football-data.org match request is configured with a **30-second** Next.js revalidation window. This is near-live polling, not a guaranteed second-by-second live feed; provider plan limits and provider update speed still apply.
-- League, team, player and match detail requests use server-side revalidation windows in `lib/provider.ts` (typically 30 seconds to 1 day depending on the data).
-- Headlines are merged from BBC Sport football, Premier League, European football and Champions League RSS feeds, deduplicated, and cached for **5 minutes**. The home feed and News page refresh automatically every **5 minutes** while open; the News page also has a manual refresh control.
-- Without `FOOTBALL_DATA_TOKEN`, the app intentionally displays labelled **DEMO** fixtures and generated sample data. These are not real-world scores or fixtures, even though their simulated match states evolve with time.
+FootyUV uses Supabase for authentication and user-specific features.
 
-## Environment
+1. Create a Supabase project.
+2. Add your project URL and publishable/anon key to `.env.local`.
+3. Open the SQL Editor in your Supabase dashboard.
+4. Run the SQL script from `supabase/schema.sql`.
 
-See `.env.example` for the required keys. Never commit `.env.local` or API secrets.
+## Football Data & Updates
 
-## Supabase
+FootyUV uses football-data.org to fetch football information.
 
-Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local`, then run `supabase/schema.sql` in the Supabase SQL Editor.
+- Match data is checked every 60 seconds while the dashboard is open.
+- Match requests use a 30-second server-side revalidation window.
+- Other football data uses different cache durations depending on the request.
+- News headlines are collected from multiple RSS feeds and refreshed every 5 minutes.
+- News can also be refreshed manually from the News page.
 
-## Search coverage
+Live updates depend on the football data provider, its API limits and how quickly it publishes new information. The dashboard is not a second-by-second live data service.
 
-The news-page search matches story headlines and RSS summaries among the latest fetched stories; it cannot guarantee a result for a player if the current RSS feeds have no story mentioning that player. The global navigation search covers the available competition/team/fixture records and is not a global player database. football-data.org v4 does not provide a general name-search endpoint for every player, so arbitrary names such as Neymar or Messi are not guaranteed to resolve as player profiles. Demo player records are fictional.
+**Running without an API key:** If `FOOTBALL_DATA_TOKEN` is not configured, FootyUV uses clearly labelled demo fixtures and sample player data. Demo scores and match states are simulated and should not be treated as actual football results.
 
-## Match date navigation
+## A Note on Search
 
-The match centre provides Yesterday, Today and Tomorrow quick selectors plus a compact dark calendar popup for choosing any date. The selected date is shown with the surrounding day before and day after.
+Search is based on the data currently available to the application.
+
+- News search checks article headlines and summaries from the fetched RSS stories.
+- Global search covers available leagues, teams and fixtures.
+- Player profiles depend on records supported by the football data provider. Searching for any arbitrary player name is not guaranteed to return a result.
+
+## Environment & Security
+
+Use `.env.example` as a reference when configuring the project.
+
+Never commit `.env.local`, private API tokens or other secret credentials to GitHub.
+
+---
+
+**FootyUV** — Made for the love of football.
